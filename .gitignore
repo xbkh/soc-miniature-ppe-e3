@@ -1,0 +1,11 @@
+.env
+*.key
+*.pem
+*.pfx
+*.kirbi
+*.ccache
+*.ntds
+secrets/
+*.qcow2
+*.box
+*.mp4
