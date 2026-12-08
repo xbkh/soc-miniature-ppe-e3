@@ -11,3 +11,7 @@ Les règles locales sont dans [`local_rules.xml`](local_rules.xml). Les règles 
 La syntaxe est validée par `wazuh-analysisd -t`.
 
 Le manager ne recopie pas `local_rules.xml` à chaque redémarrage : après une modification, il faut copier le fichier dans `/var/ossec/etc/rules/`, puis redémarrer le conteneur.
+
+## Capture
+
+![Règles chargées dans le manager](../captures/j2-02-regles.png)

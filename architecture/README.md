@@ -41,7 +41,7 @@ La configuration des agents Windows est dans `agent-ossec.conf` du dépôt GOAD 
 
 ## Tableau de bord
 
-Pas encore réalisé (prévu au jour 2).
+Page HTML statique générée à partir de `alerts.json`, à la place du dashboard Wazuh : voir [`tableau-de-bord/`](../tableau-de-bord/README.md).
 
 ## Isolation et sécurité
 
@@ -94,3 +94,11 @@ Pas encore réalisé (prévu au jour 2).
 ### Horloges des VM
 
 ![Horloges des VM](../captures/j1-04-horloges.png)
+
+### Trois agents actifs
+
+![Trois agents actifs](../captures/j1-05-agent-linux.png)
+
+### Alertes SSH
+
+![Alertes SSH](../captures/j1-06-alertes-ssh.png)
