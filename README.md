@@ -5,7 +5,7 @@ PPE du cours *Cybersecurity Operations* (E3), projet 5. Formateur référent : M
 Première capacité de détection et de réponse centralisée pour une PME, avec Wazuh.
 Base : le lab GOAD (KVM) du PPE *GOAD Purple Team Lab*.
 
-**État : squelette. Rien n'est encore déployé ni testé.**
+**État : jour 1 terminé. Trois sources collectées (voir [architecture](architecture/README.md)). Tableau de bord, règles propres et playbooks restent à faire.**
 
 ## Planning
 

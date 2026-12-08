@@ -1,0 +1,11 @@
+== Alertes SSH de la source linux
+2026-12-08T08:22:06 UTC | regle 5710 niveau 5 | sshd: Attempt to login using a non-existent user
+2026-12-08T08:22:08 UTC | regle 5710 niveau 5 | sshd: Attempt to login using a non-existent user
+2026-12-08T08:22:08 UTC | regle 5710 niveau 5 | sshd: Attempt to login using a non-existent user
+2026-12-08T08:22:08 UTC | regle 5710 niveau 5 | sshd: Attempt to login using a non-existent user
+2026-12-08T08:22:08 UTC | regle 5710 niveau 5 | sshd: Attempt to login using a non-existent user
+2026-12-08T08:22:08 UTC | regle 5710 niveau 5 | sshd: Attempt to login using a non-existent user
+2026-12-08T08:22:08 UTC | regle 5710 niveau 5 | sshd: Attempt to login using a non-existent user
+2026-12-08T08:22:08 UTC | regle 5712 niveau 10 | sshd: brute force trying to get access to the system. Non existent user.
+2026-12-08T08:22:08 UTC | regle 5710 niveau 5 | sshd: Attempt to login using a non-existent user
+2026-12-08T08:22:08 UTC | regle 5710 niveau 5 | sshd: Attempt to login using a non-existent user

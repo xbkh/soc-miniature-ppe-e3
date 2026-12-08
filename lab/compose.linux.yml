@@ -1,0 +1,24 @@
+name: soc-linux
+services:
+  linux:
+    build: ./linux
+    image: soc-linux:local
+    container_name: soc-linux
+    hostname: linux
+    mem_limit: 256m
+    cpus: 0.5
+    environment:
+      WAZUH_MANAGER_SERVER: goad-purple-wazuh
+      WAZUH_AGENT_NAME: linux
+    volumes:
+      - ./secrets/authd.pass:/wazuh-config-mount/etc/authd.pass:ro
+      - ./linux-perms.sh:/entrypoint-scripts/10-perms.sh:ro
+      - ./linux/ssh-source.sh:/entrypoint-scripts/20-ssh.sh:ro
+      - linux-etc:/var/ossec/etc
+    networks: [manager]
+networks:
+  manager:
+    external: true
+    name: goad-purple_default
+volumes:
+  linux-etc:
