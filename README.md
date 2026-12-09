@@ -2,7 +2,7 @@
 
 PPE du cours *Cybersecurity Operations* (E3), projet 5. Formateur référent : Morrad.
 
-**État : jours 1 et 2 terminés. Trois sources collectées, trois règles chargées, tableau de bord léger. Les attaques ne sont pas encore simulées ; playbooks, rapport et diapos restent à faire.**
+**État : jours 1 à 3 terminés. Trois sources collectées, règles chargées et testées, tableau de bord léger, trois attaques simulées et détectées, playbooks rédigés. Rapport et diapos restent à faire.**
 
 ## Sommaire
 
@@ -12,6 +12,7 @@ PPE du cours *Cybersecurity Operations* (E3), projet 5. Formateur référent : M
 - [Centralisation](#centralisation)
 - [Isolation et sécurité](#isolation-et-sécurité)
 - [Règles d'alerte](#règles-dalerte)
+- [Attaques simulées](#attaques-simulées)
 - [Tableau de bord](#tableau-de-bord)
 - [Vérifier le lab](#vérifier-le-lab)
 - [Problèmes rencontrés et corrections](#problèmes-rencontrés-et-corrections)
@@ -80,13 +81,15 @@ Source Linux : des tentatives SSH avec des utilisateurs inexistants déclenchent
 
 ## Règles d'alerte
 
-Les règles locales sont dans [`local_rules.xml`](regles/local_rules.xml). Les règles `100100` à `100102` viennent du PPE GOAD Purple Team Lab ; `100110`, `100120` et `100130` sont ajoutées pour ce SOC.
+Les règles locales sont dans [`local_rules.xml`](regles/local_rules.xml). Les règles `100100` à `100102` viennent du PPE GOAD Purple Team Lab ; `100103`, `100110`, `100111`, `100120` et `100130` sont ajoutées pour ce SOC.
 
 | Scénario | Événement Windows | Règle ajoutée | Résultat du test |
 |---|---|---|---|
-| Password spraying | 4625 | `100110`, niveau 10 : 5 échecs en 120 s, même source, comptes différents | chargée, attaque non testée |
-| Mouvement latéral (nouveau service) | 7045 | `100120`, niveau 12 : commande de service suspecte | chargée, attaque non testée |
-| DCSync | 4662 | `100130`, niveau 3 : abaisse la priorité d'une réplication par un compte machine (`100102` reste au niveau 10 pour les autres comptes) | chargée, attaque non testée |
+| Password spraying | 4625 (compte inexistant) / 4771 (compte réel) | `100110`/`100111`, niveau 10 : 5 échecs en 120 s, même source, comptes différents | **détecté** |
+| Mouvement latéral (nouveau service) | 7045 | `100120`, niveau 12 : commande de service suspecte | **détecté** |
+| DCSync | 4662 | `100102` niveau 10 (compte utilisateur) / `100130` niveau 3 (compte machine `$`) | **détecté** |
+
+Détails et captures de chaque test : [`regles/README.md`](regles/README.md#découverte-jour-3--collecte-kerberos-manquante).
 
 La syntaxe est validée par `wazuh-analysisd -t`.
 
@@ -97,7 +100,21 @@ Le manager ne recopie pas `local_rules.xml` à chaque redémarrage : après une 
 ### Observations avant les attaques
 
 - La règle intégrée `91823` (niveau 14) se déclenche chaque minute sur `dc` à cause de `C:\bot.ps1`, un script du scénario GOAD qui simule un utilisateur. Ce bruit peut masquer de vraies alertes.
-- La règle `100102` s'est déclenchée pour le compte machine du contrôleur de domaine avant le chargement de `100130`. Il reste à vérifier que `100130` traite ce cas.
+- Le premier essai de password spraying contre des comptes réels n'a généré aucune alerte : ces comptes s'authentifient par Kerberos, dont l'audit des échecs (`4768`/`4771`) est désactivé par défaut et n'était pas collecté. Voir la correction détaillée dans [`regles/README.md`](regles/README.md#découverte-jour-3--collecte-kerberos-manquante).
+
+## Attaques simulées
+
+Trois scénarios rejoués dans le lab isolé, chacun vérifié dans `alerts.json` et capturé :
+
+1. **Password spraying** — 5 comptes réels du domaine (`alice`, `bob`, `carol`, `dave`, `administrator`) visés depuis `ws` contre `dc` avec un mot de passe erroné. Règle `100111` (niveau 10) déclenchée.
+2. **Mouvement latéral** — création d'un service Windows (`WinUpdateHlpr`, commande `cmd.exe /c calc.exe`) sur `ws` via `sc.exe create`. Règle `100120` (niveau 12) déclenchée.
+3. **DCSync** — extraction réelle du hash `krbtgt` depuis `dc` avec `secretsdump.py -just-dc-user` (impacket), technique identique à celle utilisée par les attaquants réels (DRSUAPI `GetNCChanges`). Règle `100102` (niveau 10) déclenchée sur le compte `Administrator` ; la règle `100130` (dé-escalade des comptes machine) ne s'est pas déclenchée, comme attendu puisque le sujet n'est pas un compte machine.
+
+Playbooks de réponse : [`playbooks/password-spraying.md`](playbooks/password-spraying.md), [`playbooks/mouvement-lateral.md`](playbooks/mouvement-lateral.md), [`playbooks/dcsync.md`](playbooks/dcsync.md).
+
+![Password spraying détecté](captures/j3-01-password-spraying.png)
+![Service suspect détecté](captures/j3-02-service-suspect.png)
+![DCSync détecté](captures/j3-03-dcsync.png)
 
 ## Tableau de bord
 
