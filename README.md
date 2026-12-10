@@ -2,7 +2,7 @@
 
 PPE du cours *Cybersecurity Operations* (E3), projet 5. Formateur référent : Morrad.
 
-**État : jours 1 à 3 terminés. Trois sources collectées, règles chargées et testées, tableau de bord léger, trois attaques simulées et détectées, playbooks rédigés. Rapport et diapos restent à faire.**
+**État : jours 1 à 4 en cours. Trois sources collectées, règles chargées et testées, tableau de bord léger, trois attaques simulées et détectées, playbooks rédigés, confinement automatique (active response) validé sur le DCSync. Rapport et diapos restent à faire.**
 
 ## Sommaire
 
@@ -13,6 +13,7 @@ PPE du cours *Cybersecurity Operations* (E3), projet 5. Formateur référent : M
 - [Isolation et sécurité](#isolation-et-sécurité)
 - [Règles d'alerte](#règles-dalerte)
 - [Attaques simulées](#attaques-simulées)
+- [Confinement automatique](#confinement-automatique)
 - [Tableau de bord](#tableau-de-bord)
 - [Vérifier le lab](#vérifier-le-lab)
 - [Problèmes rencontrés et corrections](#problèmes-rencontrés-et-corrections)
@@ -115,6 +116,16 @@ Playbooks de réponse : [`playbooks/password-spraying.md`](playbooks/password-sp
 ![Password spraying détecté](captures/j3-01-password-spraying.png)
 ![Service suspect détecté](captures/j3-02-service-suspect.png)
 ![DCSync détecté](captures/j3-03-dcsync.png)
+
+## Confinement automatique
+
+Jour 4 : la détection ne se contente plus d'alerter sur le DCSync, elle réagit. La règle `100102` déclenche une **réponse active Wazuh** qui désactive automatiquement le compte AD à l'origine de l'appel de réplication (`Disable-ADAccount`), puis le réactive 600 s plus tard le temps de l'investigation. Les comptes protégés (`krbtgt`, comptes machine) sont exclus du script pour éviter un confinement destructeur.
+
+Chaîne : alerte `100102` → `wazuh-analysisd` → `wazuh-remoted` (envoi à l'agent `dc`) → script PowerShell sur l'agent → `Disable-ADAccount`.
+
+**Testé et validé** : rejeu du DCSync → le compte `Administrator` passe à `Enabled: False`, confirmé par `Get-ADUser` et journalisé dans `active-responses.log`. Détails, diagnostic et captures : [`regles/README.md`](regles/README.md#active-response--confinement-automatique-du-compte-dcsync).
+
+![Confinement automatique réussi](captures/j4-03-confinement-reussi.png)
 
 ## Tableau de bord
 

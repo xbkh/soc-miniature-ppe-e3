@@ -15,6 +15,15 @@ Scénario : un compte disposant des droits de réplication AD (`DS-Replication-G
 - Isoler la machine source de l'appel si elle est identifiée (la réplication peut être lancée depuis n'importe quel poste disposant des droits, pas seulement un DC).
 - Ne pas redémarrer ni éteindre le contrôleur de domaine : il n'est pas l'origine de l'attaque, seulement la cible interrogée.
 
+### Confinement automatique (active response)
+
+Ce confinement est automatisé sur `dc` : la règle `100102` déclenche une réponse active Wazuh qui exécute `Disable-ADAccount` sur le compte `subjectUserName` de l'alerte, avec réactivation automatique après 600 s (le temps de l'investigation). Les comptes protégés (`krbtgt`, comptes machine `*$`) sont exclus par le script pour éviter un confinement destructeur.
+
+- Commande : `disable-ad-account` (fichier `active-response/bin/disable-ad-account.ps1`/`.cmd` sur l'agent `dc`).
+- Déclaration manager : bloc `<command>`/`<active-response>` dans `ossec.conf` (voir [`lab/ossec.conf`](../lab/ossec.conf)), `location=defined-agent`, `agent_id=002`, `rules_id=100102`, `timeout=600`.
+- Journal d'exécution sur l'agent : `C:\Program Files (x86)\ossec-agent\active-responses.log`.
+- **Testé et validé** : compte `Administrator` désactivé automatiquement ~1 min après l'alerte (latence liée à la reconnexion périodique de l'agent sur ce lab), puis réactivé automatiquement après le timeout. Voir [`regles/README.md`](../regles/README.md#active-response--confinement-automatique-du-compte-dcsync).
+
 ## Éradication
 
 - Réinitialiser le mot de passe du compte `krbtgt` (deux fois, à au moins 24h d'intervalle) si l'extraction a réussi : cela invalide tous les tickets Kerberos émis, y compris les Golden Tickets éventuels.
