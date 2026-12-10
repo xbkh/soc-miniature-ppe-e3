@@ -30,7 +30,8 @@ Jour 4 : la règle `100102` déclenche une réponse active Wazuh qui désactive 
 - **Testé et validé** : rejeu du DCSync (`secretsdump.py -just-dc-user`) → alerte `100102` → confinement : le compte `Administrator` est passé à `Enabled: False` (confirmé par `Get-ADUser`), journalisé dans `active-responses.log` de l'agent.
 - Latence observée : ~1 minute entre l'alerte et l'exécution effective, à cause de cycles de reconnexion périodiques de l'agent sur ce lab (relais TCP) ; pas un défaut de la logique d'active response elle-même.
 - Chaîne de diagnostic utile en cas de panne similaire : `wazuh-analysisd` (log `Send AR to execd`) → `wazuh-remoted` (log `ar-forward.c: AR_Forward`, confirmant l'envoi vers l'agent) → agent (`active-responses.log`, écrit par le script lui-même).
-- **Limite constatée** : le minuteur de réactivation automatique (600 s) est suivi côté agent, pas côté manager. Un redémarrage du service `WazuhSvc` sur l'agent pendant la fenêtre de confinement annule ce minuteur (log agent : `Shutdown received. Deleting responses.`) ; le compte reste alors désactivé et doit être réactivé manuellement (`Enable-ADAccount`). Observé pendant les tests (redémarrage du service pour activer un journal de debug). En usage normal (sans intervention sur l'agent), la réactivation automatique fonctionne.
+- **Limite constatée** : le minuteur de réactivation automatique (600 s) est suivi côté agent, pas côté manager. Un redémarrage du service `WazuhSvc` sur l'agent pendant la fenêtre de confinement annule ce minuteur (log agent : `Shutdown received. Deleting responses.`) ; le compte reste alors désactivé et doit être réactivé manuellement (`Enable-ADAccount`).
+- **Limite constatée (2)** : sur une connexion agent-manager déjà établie et stable, la commande d'active response dispatchée par le manager met parfois plusieurs minutes à atteindre l'agent, voire n'arrive jamais — reproduit deux fois pendant les tests. Un redémarrage du service `WazuhSvc` sur l'agent force une reconnexion fraîche qui débloque la livraison quasi immédiatement (confirmé deux fois : confinement effectif en quelques secondes après le redémarrage). Cause probable : particularité du relais TCP du lab (`wazuh-relay.py`) entre le réseau isolé et le manager, qui ne fait pas partie de l'architecture Wazuh standard. À surveiller en conditions de production réelles (sans relais).
 
 ## Captures
 
@@ -41,3 +42,5 @@ Jour 4 : la règle `100102` déclenche une réponse active Wazuh qui désactive 
 ![Diagnostic du dispatch active response](../captures/j4-01-diag-dispatch.png)
 ![Forwarding confirmé vers l'agent](../captures/j4-02-forwarding-confirme.png)
 ![Confinement automatique réussi](../captures/j4-03-confinement-reussi.png)
+![Écran réel de dc, avant DCSync : compte activé](../captures/j4-04-avant-dcsync-ecran-reel.png)
+![Écran réel de dc, après DCSync : compte désactivé automatiquement](../captures/j4-05-apres-dcsync-compte-desactive-ecran-reel.png)
